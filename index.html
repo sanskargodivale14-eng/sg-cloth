@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Clothing Shop</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 0;
+            padding: 0;
+            background-color: #f4f4f4;
+        }
+        .container {
+            width: 80%;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        header {
+            text-align: center;
+            background-color: #333;
+            color: #fff;
+            padding: 10px 0;
+        }
+        .product-list {
+            display: flex;
+            justify-content: space-around;
+            margin-top: 20px;
+        }
+        .product {
+            background-color: #fff;
+            padding: 15px;
+            border-radius: 5px;
+            box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
+            text-align: center;
+            width: 30%;
+        }
+        .product img {
+            width: 100%;
+            height: auto;
+            border-radius: 5px;
+        }
+        .product h3 {
+            color: #333;
+        }
+        .product p {
+            font-size: 14px;
+            color: #777;
+        }
+        .product button {
+            padding: 10px 20px;
+            background-color: #4CAF50;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+        .product button:hover {
+            background-color: #45a049;
+        }
+        .order-summary {
+            margin-top: 30px;
+            background-color: #fff;
+            padding: 20px;
+            border-radius: 5px;
+            box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
+        }
+        .order-summary table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+        .order-summary table, th, td {
+            border: 1px solid #ddd;
+        }
+        .order-summary th, td {
+            padding: 8px;
+            text-align: left;
+        }
+        .order-summary th {
+            background-color: #f2f2f2;
+        }
+        .order-summary input {
+            padding: 8px;
+            width: 100%;
+            margin-top: 10px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+        }
+        .final-step {
+            margin-top: 20px;
+            text-align: center;
+        }
+        .final-step button {
+            padding: 10px 20px;
+            background-color: #FF6347;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+        .final-step button:hover {
+            background-color: #FF4500;
+        }
+    </style>
+</head>
+<body>
+
+<header>
+    <h1>Welcome to Clothing Shop</h1>
+    <p>Browse our collection and make your purchase</p>
+</header>
+
+<div class="container">
+    <!-- Product List -->
+    <div class="product-list">
+        <div class="product">
+            <img src="https://via.placeholder.com/150" alt="T-Shirt">
+            <h3>Red T-Shirt</h3>
+            <p>$19.99</p>
+            <button onclick="addToCart('Red T-Shirt', 19.99)">Add to Cart</button>
+        </div>
+        <div class="product">
+            <img src="https://via.placeholder.com/150" alt="Jeans">
+            <h3>Blue Jeans</h3>
+            <p>$39.99</p>
+            <button onclick="addToCart('Blue Jeans', 39.99)">Add to Cart</button>
+        </div>
+        <div class="product">
+            <img src="https://via.placeholder.com/150" alt="Jacket">
+            <h3>Leather Jacket</h3>
+            <p>$99.99</p>
+            <button onclick="addToCart('Leather Jacket', 99.99)">Add to Cart</button>
+        </div>
+    </div>
+
+    <!-- Order Summary -->
+    <div class="order-summary">
+        <h2>Order Summary</h2>
+        <table id="cart-table">
+            <thead>
+                <tr>
+                    <th>Item</th>
+                    <th>Price</th>
+                    <th>Quantity</th>
+                    <th>Total</th>
+                </tr>
+            </thead>
+            <tbody>
+                <!-- Items will be dynamically added here -->
+            </tbody>
+        </table>
+        <p><strong>Total Amount: $<span id="total-price">0.00</span></strong></p>
+
+        <h3>Customer Details</h3>
+        <input type="text" id="customer-name" placeholder="Your Name" required>
+        <input type="email" id="customer-email" placeholder="Your Email" required>
+        <input type="text" id="customer-address" placeholder="Shipping Address" required>
+    </div>
+
+    <!-- Final Step -->
+    <div class="final-step">
+        <button onclick="completePurchase()">Complete Purchase</button>
+    </div>
+</div>
+
+<script>
+    let cart = [];
+
+    function addToCart(productName, productPrice) {
+        // Check if product already exists in the cart
+        let existingProduct = cart.find(item => item.name === productName);
+        if (existingProduct) {
+            existingProduct.quantity += 1;
+            existingProduct.total = existingProduct.quantity * existingProduct.price;
+        } else {
+            cart.push({ name: productName, price: productPrice, quantity: 1, total: productPrice });
+        }
+        updateCart();
+    }
+
+    function updateCart() {
+        // Update the cart table
+        let cartTable = document.getElementById('cart-table').getElementsByTagName('tbody')[0];
+        cartTable.innerHTML = '';
+        let totalPrice = 0;
+
+        cart.forEach(item => {
+            let row = cartTable.insertRow();
+            row.innerHTML = `<td>${item.name}</td><td>$${item.price.toFixed(2)}</td><td>${item.quantity}</td><td>$${item.total.toFixed(2)}</td>`;
+            totalPrice += item.total;
+        });
+
+        // Update total amount
+        document.getElementById('total-price').textContent = totalPrice.toFixed(2);
+    }
+
+    function completePurchase() {
+        let name = document.getElementById('customer-name').value;
+        let email = document.getElementById('customer-email').value;
+        let address = document.getElementById('customer-address').value;
+        let totalAmount = parseFloat(document.getElementById('total-price').textContent);
+
+        if (!name || !email || !address || totalAmount <= 0) {
+            alert('Please fill in all fields and ensure your cart has items.');
+            return;
+        }
+
+        let billContent = `
+            <h2>Purchase Receipt</h2>
+            <p><strong>Name:</strong> ${name}</p>
+            <p><strong>Email:</strong> ${email}</p>
+            <p><strong>Address:</strong> ${address}</p>
+            <h3>Items Purchased</h3>
+            <table>
+                <thead>
+                    <tr>
+                        <th>Item</th>
+                        <th>Price</th>
+                        <th>Quantity</th>
+                        <th>Total</th>
+                    </tr>
+                </thead>
+                <tbody>`;
+        
+        cart.forEach(item => {
+            billContent += `
+                <tr>
+                    <td>${item.name}</td>
+                    <td>$${item.price.toFixed(2)}</td>
+                    <td>${item.quantity}</td>
+                    <td>$${item.total.toFixed(2)}</td>
+                </tr>`;
+        });
+
+        billContent += `
+                </tbody>
+            </table>
+            <p><strong>Total Amount:</strong> $${totalAmount.toFixed(2)}</p>
+        `;
+
+        // Create a downloadable bill
+        let blob = new Blob([billContent], { type: 'text/html' });
+        let link = document.createElement('a');
+        link.href = URL.createObjectURL(blob);
+        link.download = 'purchase_receipt.html';
+        link.click();
+    }
+</script>
+
+</body>
+</html>
